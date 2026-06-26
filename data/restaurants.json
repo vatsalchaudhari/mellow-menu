@@ -1,0 +1,251 @@
+[
+  {
+    "id": "r-001",
+    "name": "Gracias Madre",
+    "address": "2211 Mission St, San Francisco, CA 94110",
+    "lat": 37.7627,
+    "lng": -122.4194,
+    "cuisineType": "Mexican",
+    "plantFriendlyRating": "vegan_menu",
+    "distanceMiles": 1.2,
+    "lastVerifiedAt": "2026-06-01",
+    "menuItems": [
+      {
+        "id": "mi-001-01",
+        "restaurantId": "r-001",
+        "name": "Mushroom Tacos",
+        "description": "Three tacos with roasted oyster mushrooms, black beans, pickled onions, avocado crema, and cotija.",
+        "price": 18,
+        "section": "Tacos",
+        "dietaryTags": ["VEGAN_MODIFIABLE", "VEGETARIAN"],
+        "isAvailable": true,
+        "lastVerifiedAt": "2026-06-01",
+        "modifications": [
+          {
+            "id": "mod-001-01-a",
+            "menuItemId": "mi-001-01",
+            "instructions": "Order as-is but ask to omit the cotija cheese and confirm the crema is cashew-based (it is).",
+            "omit": ["cotija cheese"],
+            "substitute": [],
+            "confidence": "confirmed",
+            "source": "curator"
+          }
+        ]
+      },
+      {
+        "id": "mi-001-02",
+        "restaurantId": "r-001",
+        "name": "Jackfruit Enchiladas",
+        "description": "Two enchiladas filled with braised jackfruit, topped with mole negro, crema, and queso fresco.",
+        "price": 22,
+        "section": "Mains",
+        "dietaryTags": ["VEGAN_MODIFIABLE", "VEGETARIAN"],
+        "isAvailable": true,
+        "lastVerifiedAt": "2026-06-01",
+        "modifications": [
+          {
+            "id": "mod-001-02-a",
+            "menuItemId": "mi-001-02",
+            "instructions": "Ask to omit crema and queso fresco. Confirm the mole negro is vegan (no lard) — the server will know.",
+            "omit": ["crema", "queso fresco"],
+            "substitute": [],
+            "confidence": "confirmed",
+            "source": "curator"
+          }
+        ]
+      },
+      {
+        "id": "mi-001-03",
+        "restaurantId": "r-001",
+        "name": "Elote",
+        "description": "Grilled street corn with chipotle mayo, cotija, lime, and chili powder.",
+        "price": 10,
+        "section": "Sides",
+        "dietaryTags": ["VEGAN_MODIFIABLE", "VEGETARIAN"],
+        "isAvailable": true,
+        "lastVerifiedAt": "2026-06-01",
+        "modifications": [
+          {
+            "id": "mod-001-03-a",
+            "menuItemId": "mi-001-03",
+            "instructions": "Ask for no chipotle mayo and no cotija. Request olive oil and lime instead. Not all servers know this substitution — ask to confirm.",
+            "omit": ["chipotle mayo", "cotija"],
+            "substitute": ["olive oil drizzle", "extra lime"],
+            "confidence": "suggested",
+            "source": "ai_generated"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "r-002",
+    "name": "Wildseed",
+    "address": "222 Columbus Ave, San Francisco, CA 94133",
+    "lat": 37.7985,
+    "lng": -122.4068,
+    "cuisineType": "Plant-Based Fine Dining",
+    "plantFriendlyRating": "fully_vegan",
+    "distanceMiles": 2.8,
+    "lastVerifiedAt": "2026-06-10",
+    "menuItems": [
+      {
+        "id": "mi-002-01",
+        "restaurantId": "r-002",
+        "name": "Truffle Gnocchi",
+        "description": "House-made potato gnocchi, black truffle butter emulsion, roasted king trumpet mushrooms, chive.",
+        "price": 28,
+        "section": "Pasta",
+        "dietaryTags": ["VEGAN"],
+        "isAvailable": true,
+        "lastVerifiedAt": "2026-06-10",
+        "modifications": [
+          {
+            "id": "mod-002-01-a",
+            "menuItemId": "mi-002-01",
+            "instructions": "This item is fully vegan as served. No modifications needed.",
+            "omit": [],
+            "substitute": [],
+            "confidence": "confirmed",
+            "source": "curator"
+          }
+        ]
+      },
+      {
+        "id": "mi-002-02",
+        "restaurantId": "r-002",
+        "name": "Cauliflower Steak",
+        "description": "Whole roasted cauliflower, romesco, smoked almonds, golden raisins, herb oil.",
+        "price": 32,
+        "section": "Mains",
+        "dietaryTags": ["VEGAN"],
+        "isAvailable": true,
+        "lastVerifiedAt": "2026-06-10",
+        "modifications": [
+          {
+            "id": "mod-002-02-a",
+            "menuItemId": "mi-002-02",
+            "instructions": "Fully vegan as served. Confirm with server that the romesco is made without eggs (it is at this restaurant).",
+            "omit": [],
+            "substitute": [],
+            "confidence": "confirmed",
+            "source": "curator"
+          }
+        ]
+      },
+      {
+        "id": "mi-002-03",
+        "restaurantId": "r-002",
+        "name": "Charred Broccolini",
+        "description": "Broccolini, white bean purée, crispy shallots, lemon vinaigrette.",
+        "price": 14,
+        "section": "Sides",
+        "dietaryTags": ["VEGAN"],
+        "isAvailable": true,
+        "lastVerifiedAt": "2026-06-10",
+        "modifications": []
+      }
+    ]
+  },
+  {
+    "id": "r-003",
+    "name": "Trattoria Contadina",
+    "address": "1800 Mason St, San Francisco, CA 94133",
+    "lat": 37.8007,
+    "lng": -122.4115,
+    "cuisineType": "Italian",
+    "plantFriendlyRating": "modifiable_options",
+    "distanceMiles": 3.1,
+    "lastVerifiedAt": "2026-05-20",
+    "menuItems": [
+      {
+        "id": "mi-003-01",
+        "restaurantId": "r-003",
+        "name": "Spaghetti Aglio e Olio",
+        "description": "Spaghetti, garlic, olive oil, red chili flakes, parsley, parmesan.",
+        "price": 19,
+        "section": "Pasta",
+        "dietaryTags": ["VEGAN_MODIFIABLE", "VEGETARIAN"],
+        "isAvailable": true,
+        "lastVerifiedAt": "2026-05-20",
+        "modifications": [
+          {
+            "id": "mod-003-01-a",
+            "menuItemId": "mi-003-01",
+            "instructions": "Ask to omit parmesan. The pasta and base sauce are already vegan. Confirm pasta is egg-free — ask the server; it varies by night.",
+            "omit": ["parmesan"],
+            "substitute": [],
+            "confidence": "suggested",
+            "source": "ai_generated"
+          }
+        ]
+      },
+      {
+        "id": "mi-003-02",
+        "restaurantId": "r-003",
+        "name": "Panzanella Salad",
+        "description": "Heirloom tomatoes, ciabatta croutons, cucumber, red onion, fresh basil, red wine vinaigrette.",
+        "price": 15,
+        "section": "Starters",
+        "dietaryTags": ["VEGAN"],
+        "isAvailable": true,
+        "lastVerifiedAt": "2026-05-20",
+        "modifications": [
+          {
+            "id": "mod-003-02-a",
+            "menuItemId": "mi-003-02",
+            "instructions": "Fully vegan as served. Confirm the croutons are not brushed with butter — they use olive oil at this location.",
+            "omit": [],
+            "substitute": [],
+            "confidence": "confirmed",
+            "source": "curator"
+          }
+        ]
+      },
+      {
+        "id": "mi-003-03",
+        "restaurantId": "r-003",
+        "name": "Margherita Pizza",
+        "description": "Tomato sauce, fresh mozzarella, basil, olive oil on a thin hand-tossed crust.",
+        "price": 21,
+        "section": "Pizza",
+        "dietaryTags": ["VEGAN_MODIFIABLE", "VEGETARIAN"],
+        "isAvailable": true,
+        "lastVerifiedAt": "2026-05-20",
+        "modifications": [
+          {
+            "id": "mod-003-03-a",
+            "menuItemId": "mi-003-03",
+            "instructions": "Ask to omit mozzarella and request extra tomato sauce and basil instead. The crust and sauce are vegan. Not all servers will be familiar with this — be specific.",
+            "omit": ["fresh mozzarella"],
+            "substitute": ["extra tomato sauce", "extra fresh basil"],
+            "confidence": "suggested",
+            "source": "ai_generated"
+          }
+        ]
+      },
+      {
+        "id": "mi-003-04",
+        "restaurantId": "r-003",
+        "name": "Ribollita",
+        "description": "Tuscan white bean and bread soup with lacinato kale, cannellini beans, and rosemary.",
+        "price": 14,
+        "section": "Starters",
+        "dietaryTags": ["VEGAN"],
+        "isAvailable": true,
+        "lastVerifiedAt": "2026-05-20",
+        "modifications": [
+          {
+            "id": "mod-003-04-a",
+            "menuItemId": "mi-003-04",
+            "instructions": "Fully vegan as served. No modifications needed.",
+            "omit": [],
+            "substitute": [],
+            "confidence": "confirmed",
+            "source": "curator"
+          }
+        ]
+      }
+    ]
+  }
+]
