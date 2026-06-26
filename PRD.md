@@ -1,7 +1,7 @@
 # Mellow Menu — Product Requirements Document (PRD)
 
-**Version:** 0.1 — MVP  
-**Status:** Draft  
+**Version:** 0.2 — MVP (decisions locked)  
+**Status:** Active  
 **Last Updated:** 2026-06-26  
 **Author:** Product & Architecture Team
 
@@ -232,15 +232,57 @@ Search Restaurant → View Menu → Filter by Diet Tag → View Item + Modificat
 
 ---
 
+## 7. Discovery & Data Architecture
+
+### 7.1 Two-Layer Data Model
+
+The app separates *discovery* (all SF restaurants) from *modification content* (curated subset):
+
+| Layer | Source | Coverage | Latency to update |
+|---|---|---|---|
+| Discovery | Google Places API | ~7,000 SF restaurants | Real-time |
+| Modification content | Supabase (Postgres) | 30–50 curated restaurants at launch | Instant (no app update needed) |
+
+Restaurants are linked between layers via **Google Place ID** as the shared key.
+
+### 7.2 Map Pin States
+
+- **Green pin** — restaurant has ≥1 verified modification in Supabase
+- **Gray pin** — restaurant exists in Google Places but has no modification data yet
+
+Both pin types are tappable. Gray pins show: *"Modifications coming soon — request this restaurant."*
+
+### 7.3 Restaurant Data Acquisition
+
+- **Discovery layer:** Google Places API (Places Search + Place Details). Filter by `type:restaurant` within SF bounding box. Pull name, address, lat/lng, cuisine, hours, photos, Place ID.
+- **Modification layer:** Manual curation by founder. Target the top 30–50 SF restaurants by Google rating × review count — i.e., the restaurants plant-based diners most commonly get taken to. Menus verified against restaurant websites or in person.
+- **AI-assist:** GPT-4o used at ingestion time (not request time) to draft modification suggestions; all suggestions reviewed and either marked `confirmed` (human-verified) or `suggested` (AI-generated, caveat shown in UI).
+- **Data hygiene:** Before entering any restaurant, verify it is currently open. Google Places `business_status: OPERATIONAL` is the minimum check; cross-reference with the restaurant's own website.
+
+### 7.4 Primary UX Flow (Map-First)
+
+```
+Open app → Full-screen map (SF) → Browse / search by zip or neighborhood
+         → Tap green pin → Bottom sheet: restaurant card
+         → "View Menu" → Menu screen with dietary filter bar
+         → Tap item → Item detail + modification instructions
+         → "Save Order" → Saved Orders tab
+```
+
+---
+
 ## Appendix: Resolved Decisions (Locked for MVP)
 
 The following decisions were confirmed during the pre-implementation alignment session on 2026-06-26.
 
 | # | Decision | Resolution | Rationale |
 |---|---|---|---|
-| D-1 | Restaurant data strategy | **Hybrid:** manual curation for MVP launch city; automation pipeline deferred to V1.1 | Fastest path to a polished, high-confidence dataset; prevents bad AI-only data from harming launch reputation |
-| D-2 | User accounts & cloud sync | **Guest mode only (local-first).** No account creation in MVP. Saved orders persisted on-device via local storage. | Eliminates auth infrastructure entirely from the MVP; removes onboarding friction; saved orders can be migrated to the cloud in V1.1 if demand is validated |
-| D-3 | Geographic scope | **San Francisco for MVP.** South Bay / broader Bay Area as the first expansion market post-launch. | Tight geography = manageable curation burden (~30–75 restaurants), strong density of target persona, and a natural word-of-mouth network in a tech-forward city |
+| D-1 | Restaurant data strategy | **Two-layer:** Google Places API for all SF discovery; manual curation for modifications on top 30–50 restaurants | Quality-gated: modifications only shown where verified; gray pins honest about gaps |
+| D-2 | User accounts & cloud sync | **Guest mode only (local-first).** No account creation in MVP. Saved orders persisted on-device via AsyncStorage. | Eliminates auth infrastructure; device ID is sufficient for V1 |
+| D-3 | Geographic scope | **San Francisco for MVP.** South Bay / broader Bay Area as first post-launch expansion. | Manageable curation burden, high target persona density |
+| D-4 | Primary discovery UX | **Map-first.** Full-screen map with all SF restaurant pins. Green = has modifications. Gray = no data yet. | Most impressive for demos; matches in-context use case (user is physically in SF) |
+| D-5 | Map pin design | **Binary (green/gray).** Green = verified modifications exist. Gray = listed but no data. | Honest, simple, no need to rate all 7,000 restaurants before launch |
+| D-6 | Launch target | **TestFlight in 2 weeks.** Public App Store after first round of user feedback. | Validate core loop before paying Apple's review lottery |
 
 ### Implications for Architecture
 

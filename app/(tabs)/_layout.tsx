@@ -27,8 +27,8 @@ export default function TabLayout() {
         options={{
           title: 'Discover',
           tabBarLabel: 'Discover',
-          tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>🔍</Text>,
-          headerTitle: 'Mellow Menu',
+          tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>🗺️</Text>,
+          headerShown: false, // map is full-screen; search bar is overlaid
         }}
       />
       <Tabs.Screen

@@ -1,73 +1,107 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
   FlatList,
   StyleSheet,
   TouchableOpacity,
+  ActivityIndicator,
 } from 'react-native';
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
-import { MenuItem, DietaryFilter, DietaryTag } from '@/types';
+import { MenuItem, DietaryFilter } from '@/types';
 import { MenuItemCard } from '@/components/MenuItemCard';
 import { DietaryFilterBar } from '@/components/DietaryFilterBar';
 import { useSavedOrders } from '@/hooks/useSavedOrders';
+import { fetchRestaurantById, fetchMenuItems } from '@/lib/restaurantService';
 import { Colors, Spacing, Radius, Typography } from '@/constants/theme';
-import restaurantsData from '@/data/restaurants.json';
-
-const FILTER_TAGS: Record<Exclude<DietaryFilter, 'ALL'>, DietaryTag> = {
-  VEGAN: 'VEGAN',
-  VEGETARIAN: 'VEGETARIAN',
-  VEGAN_MODIFIABLE: 'VEGAN_MODIFIABLE',
-};
 
 export default function RestaurantScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const [activeFilter, setActiveFilter] = useState<DietaryFilter>('ALL');
   const { isOrderSaved } = useSavedOrders();
 
-  const restaurant = useMemo(
-    () => restaurantsData.find((r) => r.id === id) ?? null,
-    [id]
-  );
+  const [restaurantName, setRestaurantName] = useState('');
+  const [cuisineType, setCuisineType] = useState('');
+  const [address, setAddress] = useState('');
+  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  const [activeFilter, setActiveFilter] = useState<DietaryFilter>('ALL');
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasModifications, setHasModifications] = useState(false);
 
-  const filteredItems = useMemo(() => {
-    if (!restaurant) return [];
-    const items = restaurant.menuItems.filter((i) => i.isAvailable);
-    if (activeFilter === 'ALL') return items;
-    const tag = FILTER_TAGS[activeFilter];
-    return items.filter((i) => i.dietaryTags.includes(tag));
-  }, [restaurant, activeFilter]);
+  // Load restaurant summary on mount
+  useEffect(() => {
+    async function loadRestaurant() {
+      const r = await fetchRestaurantById(id);
+      if (r) {
+        setRestaurantName(r.name);
+        setCuisineType(r.cuisineType);
+        setAddress(r.address);
+        setHasModifications(r.hasModifications);
+      }
+    }
+    loadRestaurant();
+  }, [id]);
 
-  if (!restaurant) {
-    return (
-      <View style={styles.centered}>
-        <Text style={styles.errorText}>Restaurant not found.</Text>
-      </View>
-    );
-  }
+  // Load menu items when filter changes
+  useEffect(() => {
+    loadMenu(activeFilter);
+  }, [id, activeFilter]);
+
+  const loadMenu = useCallback(async (filter: DietaryFilter) => {
+    setIsLoading(true);
+    const items = await fetchMenuItems(id, filter);
+    setMenuItems(items);
+    setIsLoading(false);
+  }, [id]);
 
   function handleItemPress(item: MenuItem) {
     router.push({
       pathname: '/menu-item/[id]',
-      params: { id: item.id, restaurantId: restaurant!.id },
+      params: { id: item.id, restaurantId: id },
     });
+  }
+
+  function handleFilterChange(filter: DietaryFilter) {
+    setActiveFilter(filter);
   }
 
   return (
     <>
-      <Stack.Screen options={{ title: restaurant.name }} />
+      <Stack.Screen options={{ title: restaurantName || 'Menu' }} />
       <View style={styles.container}>
+        {/* Restaurant header */}
         <View style={styles.restaurantHeader}>
-          <Text style={styles.cuisineType}>{restaurant.cuisineType}</Text>
-          <Text style={styles.address}>{restaurant.address}</Text>
+          {cuisineType ? (
+            <Text style={styles.cuisineType}>{cuisineType}</Text>
+          ) : null}
+          {address ? (
+            <Text style={styles.address}>{address}</Text>
+          ) : null}
         </View>
 
-        <DietaryFilterBar selected={activeFilter} onSelect={setActiveFilter} />
+        <DietaryFilterBar selected={activeFilter} onSelect={handleFilterChange} />
 
-        {filteredItems.length === 0 ? (
+        {isLoading ? (
           <View style={styles.centered}>
-            <Text style={styles.emptyTitle}>No {activeFilter.toLowerCase()} items found</Text>
+            <ActivityIndicator size="large" color={Colors.sage} />
+          </View>
+        ) : !hasModifications && menuItems.length === 0 ? (
+          <View style={styles.centered}>
+            <Text style={styles.noModsEmoji}>🌱</Text>
+            <Text style={styles.noModsTitle}>No modification data yet</Text>
+            <Text style={styles.noModsBody}>
+              We haven't curated this restaurant's menu yet.
+              Check back soon or request it below.
+            </Text>
+            <TouchableOpacity style={styles.requestButton} accessibilityRole="button">
+              <Text style={styles.requestButtonText}>Request This Restaurant</Text>
+            </TouchableOpacity>
+          </View>
+        ) : menuItems.length === 0 ? (
+          <View style={styles.centered}>
+            <Text style={styles.emptyTitle}>
+              No {activeFilter === 'ALL' ? '' : activeFilter.toLowerCase().replace('_', '-')} items found
+            </Text>
             <Text style={styles.emptySubtitle}>
               Try the "Vegan-Modifiable" filter — there may be dishes you can customize.
             </Text>
@@ -81,11 +115,11 @@ export default function RestaurantScreen() {
           </View>
         ) : (
           <FlatList
-            data={filteredItems}
+            data={menuItems}
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => (
               <MenuItemCard
-                item={item as MenuItem}
+                item={item}
                 onPress={handleItemPress}
                 isSaved={isOrderSaved(item.id)}
               />
@@ -129,17 +163,41 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: Spacing.xl,
+    gap: Spacing.sm,
+  },
+  noModsEmoji: {
+    fontSize: 40,
+    marginBottom: Spacing.xs,
+  },
+  noModsTitle: {
+    ...Typography.h3,
+    textAlign: 'center',
+  },
+  noModsBody: {
+    ...Typography.bodySmall,
+    textAlign: 'center',
+    lineHeight: 18,
+    color: Colors.textSecondary,
+  },
+  requestButton: {
+    backgroundColor: Colors.sage,
+    borderRadius: Radius.md,
+    paddingHorizontal: Spacing.xl,
+    paddingVertical: Spacing.md,
+    marginTop: Spacing.sm,
+  },
+  requestButtonText: {
+    ...Typography.label,
+    color: Colors.white,
   },
   emptyTitle: {
     ...Typography.h3,
     textAlign: 'center',
-    marginBottom: Spacing.sm,
   },
   emptySubtitle: {
     ...Typography.bodySmall,
     textAlign: 'center',
     lineHeight: 18,
-    marginBottom: Spacing.lg,
   },
   clearButton: {
     borderWidth: 1.5,
@@ -147,13 +205,10 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
+    marginTop: Spacing.sm,
   },
   clearButtonText: {
     ...Typography.label,
     color: Colors.sage,
-  },
-  errorText: {
-    ...Typography.body,
-    color: Colors.textMuted,
   },
 });
