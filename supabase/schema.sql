@@ -1,6 +1,10 @@
 -- ============================================================================
--- Mellow Menu — Supabase Database Schema
--- Run this in the Supabase SQL Editor to set up your database.
+-- Mellow Menu — Supabase Database Schema (reference copy)
+--
+-- Canonical migration for GitHub/Supabase integration:
+--   supabase/migrations/20250626000000_initial_schema.sql
+--
+-- You can also run this file manually in the Supabase SQL Editor.
 -- ============================================================================
 
 -- Extensions

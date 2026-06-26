@@ -128,7 +128,26 @@ Run this script to seed Supabase with all SF restaurant pins (replace `YOUR_API_
 
 ---
 
-## Tech Stack
+## Supabase + GitHub Setup
+
+This repo is structured for Supabase GitHub integration:
+
+```
+supabase/
+  config.toml
+  migrations/
+    20250626000000_initial_schema.sql
+```
+
+In Supabase Dashboard → **Project Settings → Integrations → GitHub**:
+
+1. Authorize GitHub (if not already done)
+2. Select this repository: `mellow-menu`
+3. Set **Working directory** to `.` (repo root)
+4. Enable integration
+
+**Important:** Never commit real API keys. Keep secrets in `.env` (gitignored) or Supabase dashboard env vars.
+
 
 | Layer | Technology |
 |---|---|
